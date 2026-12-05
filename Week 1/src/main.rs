@@ -1,356 +1,399 @@
 use std::io;
 
 #[derive(Debug)]
+struct Book {
+    book_id: u32,
+    book_title: String,
+    author_name: String,
+    category: String,
+    book_status: BookStatus,
+}
+
+#[derive(Debug)]
 enum BookStatus {
     Available,
     Issued,
     Maintenance,
 }
 
-struct Book {
-    id: u32,
-    title: String,
-    author: String,
-    category: String,
-    status: BookStatus,
-}
-
 impl Book {
-    fn new(id: u32, title: String, author: String, category: String) -> Self {
-        Book {
-            id,
-            title,
-            author,
+    fn new_book(
+        books: &Vec<Book>,
+        book_id: u32,
+        book_title: String,
+        author_name: String,
+        category: String,
+        book_status: BookStatus,
+    ) -> Result<Book, String> {
+        if books.iter().any(|book| book.book_id == book_id) {
+            return Err(format!("Book ID {} already exists.", book_id));
+        }
+
+        if book_title.trim().is_empty() {
+            return Err(String::from("Book title cannot be empty"));
+        }
+
+        if author_name.trim().is_empty() {
+            return Err(String::from("Author name cannot be empty"));
+        }
+
+        Ok(Book {
+            book_id,
+            book_title,
+            author_name,
             category,
-            status: BookStatus::Available,
-        }
+            book_status,
+        })
     }
 
-    fn display(&self) {
-        println!("---------------------------");
-        println!("Book ID: {}", self.id);
-        println!("Book Title: {}", self.title);
-        println!("Author Name: {}", self.author);
+    fn display_book_details(&self) {
+        println!("Book ID: {}", self.book_id);
+        println!("Title: {}", self.book_title);
+        println!("Author: {}", self.author_name);
         println!("Category: {}", self.category);
-        println!("Book Status: {:?}", self.status);
-    }
-}
-
-fn add_book(books: &mut Vec<Book>) {
-    let mut input = String::new();
-
-    println!("Enter Book ID:");
-    io::stdin().read_line(&mut input).unwrap();
-    let id: u32 = match input.trim().parse() {
-        Ok(value) => value,
-        Err(_) => {
-            println!("Invalid Book ID!");
-            return;
-        }
-    };
-
-    if books.iter().any(|book| book.id == id) {
-        println!("Book ID already exists!");
-        return;
+        println!("Status: {:?}", self.book_status);
     }
 
-    let mut title = String::new();
-    println!("Enter Book Title:");
-    io::stdin().read_line(&mut title).unwrap();
-
-    if title.trim().is_empty() {
-        println!("Book title cannot be empty!");
-        return;
+    fn search_by_id(
+        books: &Vec<Book>,
+        book_id: u32,
+    ) -> Option<&Book> {
+        books.iter().find(|book| book.book_id == book_id)
     }
 
-    let mut author = String::new();
-    println!("Enter Author Name:");
-    io::stdin().read_line(&mut author).unwrap();
-
-    if author.trim().is_empty() {
-        println!("Author name cannot be empty!");
-        return;
+    fn search_by_title<'a>(
+        books: &'a Vec<Book>,
+        title: &str,
+    ) -> Option<&'a Book> {
+        books
+            .iter()
+            .find(|book| book.book_title.eq_ignore_ascii_case(title))
     }
 
-    let mut category = String::new();
-    println!("Enter Category:");
-    io::stdin().read_line(&mut category).unwrap();
+    fn update_book(
+        books: &mut Vec<Book>,
+        book_id: u32,
+        new_title: Option<String>,
+        new_author: Option<String>,
+        new_category: Option<String>,
+    ) -> Result<(), String> {
+        let book = books
+            .iter_mut()
+            .find(|book| book.book_id == book_id)
+            .ok_or(format!("Book ID {} does not exist.", book_id))?;
 
-    let book = Book::new(
-        id,
-        title.trim().to_string(),
-        author.trim().to_string(),
-        category.trim().to_string(),
-    );
-
-    books.push(book);
-
-    println!("Book added successfully!");
-}
-
-fn display_books(books: &Vec<Book>) {
-    if books.is_empty() {
-        println!("No books available!");
-        return;
-    }
-
-    for book in books {
-        book.display();
-    }
-}
-
-
-fn search_by_id(books: &Vec<Book>) {
-    let mut input = String::new();
-
-    println!("Enter Book ID to search:");
-    io::stdin().read_line(&mut input).unwrap();
-
-    let id: u32 = match input.trim().parse() {
-        Ok(value) => value,
-        Err(_) => {
-            println!("Invalid Book ID!");
-            return;
-        }
-    };
-
-    match books.iter().find(|book| book.id == id) {
-        Some(book) => {
-            println!("Book Found!");
-            book.display();
-        }
-        None => {
-            println!("Book not found!");
-        }
-    }
-}
-
-
-fn search_by_title(books: &Vec<Book>) {
-    let mut input = String::new();
-
-    println!("Enter Book Title to search:");
-    io::stdin().read_line(&mut input).unwrap();
-
-    let title = input.trim().to_lowercase();
-
-    let mut found = false;
-
-    for book in books {
-        if book.title.to_lowercase().contains(&title) {
-            book.display();
-            found = true;
-        }
-    }
-
-    if !found {
-        println!("Book not found!");
-    }
-}
-
-fn update_book(books: &mut Vec<Book>) {
-    let mut input = String::new();
-
-    println!("Enter Book ID to update:");
-    io::stdin().read_line(&mut input).unwrap();
-
-    let id: u32 = match input.trim().parse() {
-        Ok(value) => value,
-        Err(_) => {
-            println!("Invalid Book ID!");
-            return;
-        }
-    };
-
-    let book = match books.iter_mut().find(|book| book.id == id) {
-        Some(book) => book,
-        None => {
-            println!("Book not found!");
-            return;
-        }
-    };
-
-    println!("1. Update Title");
-    println!("2. Update Author");
-    println!("3. Update Category");
-
-    let mut choice = String::new();
-    println!("Enter your choice:");
-    io::stdin().read_line(&mut choice).unwrap();
-
-    let mut new_value = String::new();
-
-    match choice.trim() {
-        "1" => {
-            println!("Enter New Title:");
-            io::stdin().read_line(&mut new_value).unwrap();
-
-            if new_value.trim().is_empty() {
-                println!("Title cannot be empty!");
-                return;
+        if let Some(title) = new_title {
+            if title.trim().is_empty() {
+                return Err(String::from("Book title cannot be empty"));
             }
 
-            book.title = new_value.trim().to_string();
-            println!("Title updated successfully!");
+            book.book_title = title;
         }
 
-        "2" => {
-            println!("Enter New Author Name:");
-            io::stdin().read_line(&mut new_value).unwrap();
-
-            if new_value.trim().is_empty() {
-                println!("Author cannot be empty!");
-                return;
+        if let Some(author) = new_author {
+            if author.trim().is_empty() {
+                return Err(String::from("Author name cannot be empty"));
             }
 
-            book.author = new_value.trim().to_string();
-            println!("Author updated successfully!");
+            book.author_name = author;
         }
 
-        "3" => {
-            println!("Enter New Category:");
-            io::stdin().read_line(&mut new_value).unwrap();
-
-            book.category = new_value.trim().to_string();
-            println!("Category updated successfully!");
+        if let Some(category) = new_category {
+            book.category = category;
         }
 
-        _ => println!("Invalid choice!"),
+        Ok(())
     }
-}
 
-fn issue_book(books: &mut Vec<Book>) {
-    let mut input = String::new();
+    fn issue_book(
+        books: &mut Vec<Book>,
+        book_id: u32,
+    ) -> Result<(), String> {
+        let book = books
+            .iter_mut()
+            .find(|book| book.book_id == book_id)
+            .ok_or(format!("Book ID {} does not exist.", book_id))?;
 
-    println!("Enter Book ID to issue:");
-    io::stdin().read_line(&mut input).unwrap();
-
-    let id: u32 = match input.trim().parse() {
-        Ok(value) => value,
-        Err(_) => {
-            println!("Invalid Book ID!");
-            return;
-        }
-    };
-
-    match books.iter_mut().find(|book| book.id == id) {
-        Some(book) => match book.status {
+        match book.book_status {
             BookStatus::Available => {
-                book.status = BookStatus::Issued;
-                println!("Book issued successfully!");
+                book.book_status = BookStatus::Issued;
+                Ok(())
             }
+
+            BookStatus::Issued => Err(format!(
+                "Book ID {} is already issued.",
+                book_id
+            )),
+
+            BookStatus::Maintenance => Err(format!(
+                "Book ID {} cannot be issued because it is under maintenance.",
+                book_id
+            )),
+        }
+    }
+
+    fn return_book(
+        books: &mut Vec<Book>,
+        book_id: u32,
+    ) -> Result<(), String> {
+        let book = books
+            .iter_mut()
+            .find(|book| book.book_id == book_id)
+            .ok_or(format!("Book ID {} does not exist.", book_id))?;
+
+        match book.book_status {
             BookStatus::Issued => {
-                println!("Book is already issued!");
+                book.book_status = BookStatus::Available;
+                Ok(())
             }
-            BookStatus::Maintenance => {
-                println!("Book is under maintenance and cannot be issued!");
+
+            BookStatus::Available => Err(format!(
+                "Book ID {} cannot be returned because it is not currently issued.",
+                book_id
+            )),
+
+            BookStatus::Maintenance => Err(format!(
+                "Book ID {} is under maintenance and cannot be returned.",
+                book_id
+            )),
+        }
+    }
+
+    fn remove_book(
+        books: &mut Vec<Book>,
+        book_id: u32,
+    ) -> Result<(), String> {
+        let index = books
+            .iter()
+            .position(|book| book.book_id == book_id)
+            .ok_or(format!("Book ID {} does not exist.", book_id))?;
+
+        match books[index].book_status {
+            BookStatus::Available | BookStatus::Maintenance => {
+                books.remove(index);
+                Ok(())
             }
-        },
-        None => {
-            println!("Book not found!");
+
+            BookStatus::Issued => Err(format!(
+                "Book ID {} cannot be removed because it is currently issued.",
+                book_id
+            )),
         }
     }
 }
 
-fn return_book(books: &mut Vec<Book>) {
+fn display_menu() {
+    println!("\n========================================");
+    println!("        LIBRARY INVENTORY SYSTEM");
+    println!("========================================");
+    println!("1. Add New Book");
+    println!("2. Display All Books");
+    println!("3. Search Book");
+    println!("4. Update Book Details");
+    println!("5. Issue Book");
+    println!("6. Return Book");
+    println!("7. Remove Book");
+    println!("8. Exit");
+    println!("========================================");
+    print!("Enter your choice: ");
+}
+
+fn read_input() -> String {
     let mut input = String::new();
 
-    println!("Enter Book ID to return:");
-    io::stdin().read_line(&mut input).unwrap();
+    io::stdin()
+        .read_line(&mut input)
+        .expect("Failed to read input");
 
-    let id: u32 = match input.trim().parse() {
-        Ok(value) => value,
-        Err(_) => {
-            println!("Invalid Book ID!");
-            return;
-        }
-    };
-
-    match books.iter_mut().find(|book| book.id == id) {
-        Some(book) => match book.status {
-            BookStatus::Issued => {
-                book.status = BookStatus::Available;
-                println!("Book returned successfully!");
-            }
-            BookStatus::Available => {
-                println!("This book is not issued!");
-            }
-            BookStatus::Maintenance => {
-                println!("This book is under maintenance!");
-            }
-        },
-        None => {
-            println!("Book not found!");
-        }
-    }
+    input.trim().to_string()
 }
 
-
-fn remove_book(books: &mut Vec<Book>) {
-    let mut input = String::new();
-
-    println!("Enter Book ID to remove:");
-    io::stdin().read_line(&mut input).unwrap();
-
-    let id: u32 = match input.trim().parse() {
-        Ok(value) => value,
-        Err(_) => {
-            println!("Invalid Book ID!");
-            return;
-        }
-    };
-
-    match books.iter().position(|book| book.id == id) {
-        Some(index) => {
-            match books[index].status {
-                BookStatus::Available | BookStatus::Maintenance => {
-                    books.remove(index);
-                    println!("Book removed successfully!");
-                }
-                BookStatus::Issued => {
-                    println!("Cannot remove an issued book!");
-                }
-            }
-        }
-        None => {
-            println!("Book not found!");
-        }
-    }
-}
 fn main() {
     let mut books: Vec<Book> = Vec::new();
 
     loop {
-        println!("\n===== LIBRARY MANAGEMENT SYSTEM =====");
-        println!("1. Add Book");
-        println!("2. Display All Books");
-        println!("3. Search Book by ID");
-        println!("4. Search Book by Title");
-        println!("5. Update Book");
-        println!("6. Issue Book");
-        println!("7. Return Book");
-        println!("8. Remove Book");
-        println!("9. Exit");
+        display_menu();
 
-        let mut choice = String::new();
+        let choice = read_input();
 
-        println!("Enter your choice:");
-        io::stdin().read_line(&mut choice).unwrap();
+        match choice.trim().parse::<u32>() {
+            Ok(1) => {
+                println!("Enter Book ID:");
+                let book_id: u32 = match read_input().parse() {
+                    Ok(id) => id,
+                    Err(_) => {
+                        println!("Invalid Book ID.");
+                        continue;
+                    }
+                };
 
-        match choice.trim() {
-            "1" => add_book(&mut books),
-            "2" => display_books(&books),
-            "3" => search_by_id(&books),
-            "4" => search_by_title(&books),
-            "5" => update_book(&mut books),
-            "6" => issue_book(&mut books),
-            "7" => return_book(&mut books),
-            "8" => remove_book(&mut books),
-            "9" => {
-                println!("Exiting Library System...");
+                println!("Enter Book Title:");
+                let title = read_input();
+
+                println!("Enter Author Name:");
+                let author = read_input();
+
+                println!("Enter Category:");
+                let category = read_input();
+
+                match Book::new_book(
+                    &books,
+                    book_id,
+                    title,
+                    author,
+                    category,
+                    BookStatus::Available,
+                ) {
+                    Ok(book) => {
+                        books.push(book);
+                        println!("Book added successfully.");
+                    }
+                    Err(err) => println!("{}", err),
+                }
+            }
+
+            Ok(2) => {
+                if books.is_empty() {
+                    println!("No books available.");
+                } else {
+                    for book in &books {
+                        println!("----------------------");
+                        book.display_book_details();
+                    }
+                }
+            }
+
+            Ok(3) => {
+                println!("Search By:");
+                println!("1. Book ID");
+                println!("2. Book Title");
+
+                let search_choice = read_input();
+
+                match search_choice.trim() {
+                    "1" => {
+                        println!("Enter Book ID:");
+
+                        let id: u32 = match read_input().parse() {
+                            Ok(id) => id,
+                            Err(_) => {
+                                println!("Invalid Book ID.");
+                                continue;
+                            }
+                        };
+
+                        match Book::search_by_id(&books, id) {
+                            Some(book) => book.display_book_details(),
+                            None => println!("Book not found."),
+                        }
+                    }
+
+                    "2" => {
+                        println!("Enter Book Title:");
+
+                        let title = read_input();
+
+                        match Book::search_by_title(&books, &title) {
+                            Some(book) => book.display_book_details(),
+                            None => println!("Book not found."),
+                        }
+                    }
+
+                    _ => println!("Invalid choice."),
+                }
+            }
+
+            Ok(4) => {
+                println!("Enter Book ID to update:");
+
+                let id: u32 = match read_input().parse() {
+                    Ok(id) => id,
+                    Err(_) => {
+                        println!("Invalid Book ID.");
+                        continue;
+                    }
+                };
+
+                println!("Enter New Title:");
+                let title = read_input();
+
+                println!("Enter New Author:");
+                let author = read_input();
+
+                println!("Enter New Category:");
+                let category = read_input();
+
+                match Book::update_book(
+                    &mut books,
+                    id,
+                    Some(title),
+                    Some(author),
+                    Some(category),
+                ) {
+                    Ok(_) => println!("Book updated successfully."),
+                    Err(err) => println!("{}", err),
+                }
+            }
+
+            Ok(5) => {
+                println!("Enter Book ID to issue:");
+
+                let id: u32 = match read_input().parse() {
+                    Ok(id) => id,
+                    Err(_) => {
+                        println!("Invalid Book ID.");
+                        continue;
+                    }
+                };
+
+                match Book::issue_book(&mut books, id) {
+                    Ok(_) => println!("Book issued successfully."),
+                    Err(err) => println!("{}", err),
+                }
+            }
+
+            Ok(6) => {
+                println!("Enter Book ID to return:");
+
+                let id: u32 = match read_input().parse() {
+                    Ok(id) => id,
+                    Err(_) => {
+                        println!("Invalid Book ID.");
+                        continue;
+                    }
+                };
+
+                match Book::return_book(&mut books, id) {
+                    Ok(_) => println!("Book returned successfully."),
+                    Err(err) => println!("{}", err),
+                }
+            }
+
+            Ok(7) => {
+                println!("Enter Book ID to remove:");
+
+                let id: u32 = match read_input().parse() {
+                    Ok(id) => id,
+                    Err(_) => {
+                        println!("Invalid Book ID.");
+                        continue;
+                    }
+                };
+
+                match Book::remove_book(&mut books, id) {
+                    Ok(_) => println!("Book removed successfully."),
+                    Err(err) => println!("{}", err),
+                }
+            }
+
+            Ok(8) => {
+                println!("Exiting Library Inventory System...");
                 break;
             }
-            _ => println!("Invalid choice! Try again."),
+
+            _ => {
+                println!("Invalid menu selection.");
+            }
         }
     }
 }
