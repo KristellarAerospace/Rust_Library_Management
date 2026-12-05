@@ -16,14 +16,7 @@ cargo test
 
 ## Project structure
 
-| File | Contents |
-|------|----------|
-| `src/book.rs` | `Book`, `BookStatus`, `BookUpdate` and per-book rules |
-| `src/library.rs` | `Library`, the `HashMap<u32, Book>` inventory |
-| `src/error.rs` | `LibraryError` and its messages |
-| `src/cli.rs` | Menu, prompts and output |
-| `src/main.rs` | Program entry point |
-| `tests/library_tests.rs` | Tests |
+All the code, including the tests, is in `src/main.rs`.
 
 ## Status rules
 
