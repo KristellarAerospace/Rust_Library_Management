@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "Week1"
+name = "library_inventory"
 version = "0.1.0"
