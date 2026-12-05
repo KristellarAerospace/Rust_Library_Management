@@ -156,11 +156,11 @@ impl Inventory {
     }
 
     fn search_by_title(&self, keyword: &str) -> Vec<&Book> {
-        let keyword = keyword.trim().to_lowercase(); // shadowing: new `keyword`
+        let keyword = keyword.trim().to_lowercase(); 
         let mut found = Vec::new();
         for book in &self.books {
             if book.title.to_lowercase().contains(&keyword) {
-                found.push(book); // pushes a reference, the Book is not moved
+                found.push(book); 
             }
         }
         found
@@ -302,7 +302,6 @@ fn add_book_menu(inv: &mut Inventory) {
         BookStatus::Available
     };
 
-    // `book` is MOVED into add_book, so we cannot use it on the next line.
     let book = Book::new(id, &title, &author, &category, status);
     match inv.add_book(book) {
         Ok(()) => println!("Book added successfully!"),
@@ -408,7 +407,6 @@ fn return_menu(inv: &mut Inventory) {
 fn remove_menu(inv: &mut Inventory) {
     match read_id("Enter Book ID to remove:") {
         Some(id) => match inv.remove_book(id) {
-            // `removed` now OWNS the book. It is dropped when this arm ends.
             Ok(removed) => println!("Removed book: '{}' by {}.", removed.title, removed.author),
             Err(e) => println!("Error: {}", e.message()),
         },
