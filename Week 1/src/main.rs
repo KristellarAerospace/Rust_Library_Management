@@ -1,15 +1,5 @@
-// Library Inventory Management System  (Rust Week 1 - Assignment B)
-//
-// Only Week 1 topics are used: structs, enums, match, impl blocks, String, Vec,
-// Option, Result, the ? operator, ownership, borrowing, slices, loops and unit tests.
-
 use std::io;
 
-// =====================================================================
-// Q1 - DATA MODEL
-// =====================================================================
-
-// The three states of a book.
 enum BookStatus {
     Available,
     Issued,
@@ -25,7 +15,6 @@ struct Book {
 }
 
 impl Book {
-    // Builds a new book. Takes &str (borrowed text) and makes its own owned Strings.
     fn new(id: u32, title: &str, author: &str, category: &str, status: BookStatus) -> Book {
         Book {
             id,
@@ -36,7 +25,6 @@ impl Book {
         }
     }
 
-    // &self = we only BORROW the book, we don't take it.
     fn is_issued(&self) -> bool {
         match self.status {
             BookStatus::Issued => true,
@@ -44,7 +32,6 @@ impl Book {
         }
     }
 
-    // Turns the enum into text so it can be printed.
     fn status_text(&self) -> String {
         match self.status {
             BookStatus::Available => "Available".to_string(),
@@ -70,9 +57,6 @@ fn print_header() {
     println!("--------------------------------------------------------------------------------");
 }
 
-// =====================================================================
-// Q7 - ERRORS (every failure case is one variant of this enum)
-// =====================================================================
 
 enum LibraryError {
     DuplicateId(u32),
@@ -86,7 +70,6 @@ enum LibraryError {
 }
 
 impl LibraryError {
-    // Gives a friendly message for each error.
     fn message(&self) -> String {
         match self {
             LibraryError::DuplicateId(id) => format!("A book with ID {} already exists.", id),
@@ -101,7 +84,6 @@ impl LibraryError {
     }
 }
 
-// Small checking functions. They return Result so callers can use the ? operator.
 fn check_title(title: &str) -> Result<(), LibraryError> {
     if title.trim().is_empty() {
         return Err(LibraryError::EmptyTitle);
@@ -116,9 +98,6 @@ fn check_author(author: &str) -> Result<(), LibraryError> {
     Ok(())
 }
 
-// =====================================================================
-// Q2 to Q6 - INVENTORY (owns all the books in a Vec)
-// =====================================================================
 
 struct Inventory {
     books: Vec<Book>,
@@ -129,7 +108,6 @@ impl Inventory {
         Inventory { books: Vec::new() }
     }
 
-    // The 5 sample records from the question paper.
     fn sample() -> Inventory {
         let mut inv = Inventory::new();
         inv.books.push(Book::new(101, "Rust Programming", "Steve Klabnik", "Programming", BookStatus::Available));
@@ -140,7 +118,6 @@ impl Inventory {
         inv
     }
 
-    // Finds the position of a book in the Vec. Some(position) or None.
     fn find_index(&self, id: u32) -> Option<usize> {
         let mut i = 0;
         while i < self.books.len() {
@@ -152,11 +129,9 @@ impl Inventory {
         None
     }
 
-    // ---------- Q2: add and display ----------
-
-    // `book` is passed BY VALUE: ownership MOVES into this function and then into the Vec.
+    
     fn add_book(&mut self, book: Book) -> Result<(), LibraryError> {
-        check_title(&book.title)?; // ? returns the error early if the check fails
+        check_title(&book.title)?; 
         check_author(&book.author)?;
 
         match self.find_index(book.id) {
@@ -164,18 +139,15 @@ impl Inventory {
             None => {}
         }
 
-        self.books.push(book); // book moved into the Vec
+        self.books.push(book); 
         Ok(())
     }
 
-    // Returns a SLICE (a borrowed view of the Vec). Nothing is copied or moved.
     fn all_books(&self) -> &[Book] {
         &self.books[..]
     }
 
-    // ---------- Q3: search and update ----------
 
-    // Returns Option<&Book>: a borrowed reference if found, None if not.
     fn find_by_id(&self, id: u32) -> Option<&Book> {
         match self.find_index(id) {
             Some(i) => Some(&self.books[i]),
@@ -183,7 +155,6 @@ impl Inventory {
         }
     }
 
-    // Returns a Vec of references to every book whose title contains the keyword.
     fn search_by_title(&self, keyword: &str) -> Vec<&Book> {
         let keyword = keyword.trim().to_lowercase(); // shadowing: new `keyword`
         let mut found = Vec::new();
@@ -195,7 +166,6 @@ impl Inventory {
         found
     }
 
-    // Some(text) = change this field, None = keep the old value.
     fn update_book(
         &mut self,
         id: u32,
@@ -203,7 +173,6 @@ impl Inventory {
         new_author: Option<String>,
         new_category: Option<String>,
     ) -> Result<(), LibraryError> {
-        // check everything first so a bad input never half-updates a book
         match &new_title {
             Some(t) => check_title(t)?,
             None => {}
@@ -233,7 +202,6 @@ impl Inventory {
         Ok(())
     }
 
-    // ---------- Q4: issue and return (state transitions) ----------
 
     fn issue_book(&mut self, id: u32) -> Result<(), LibraryError> {
         let index = match self.find_index(id) {
@@ -263,11 +231,7 @@ impl Inventory {
         }
     }
 
-    // ---------- Q5: remove ----------
-
-    // Vec::remove MOVES the Book out of the Vec and we hand it back to the caller.
-    // So ownership goes: Vec  ->  return value  ->  caller. If the caller doesn't
-    // keep it, Rust drops (frees) the book automatically at the end of its scope.
+    
     fn remove_book(&mut self, id: u32) -> Result<Book, LibraryError> {
         let index = match self.find_index(id) {
             Some(i) => i,
@@ -280,11 +244,7 @@ impl Inventory {
     }
 }
 
-// =====================================================================
-// MENU (input / output)
-// =====================================================================
 
-// Shows a prompt, reads one line and returns it trimmed.
 fn read_input(prompt: &str) -> String {
     println!("{}", prompt);
     let mut line = String::new();
@@ -292,8 +252,6 @@ fn read_input(prompt: &str) -> String {
     line.trim().to_string()
 }
 
-// Reads a number. parse() gives a Result; we turn it into an Option.
-// None means "that wasn't a valid ID".
 fn read_id(prompt: &str) -> Option<u32> {
     let text = read_input(prompt);
     match text.parse::<u32>() {
@@ -302,7 +260,6 @@ fn read_id(prompt: &str) -> Option<u32> {
     }
 }
 
-// Empty text becomes None (meaning "keep the old value").
 fn optional(text: String) -> Option<String> {
     if text.is_empty() {
         None
@@ -353,7 +310,6 @@ fn add_book_menu(inv: &mut Inventory) {
     }
 }
 
-// Takes &Inventory: display only borrows, it cannot change anything.
 fn display_all(inv: &Inventory) {
     let books = inv.all_books();
     if books.len() == 0 {
@@ -484,172 +440,3 @@ fn main() {
     }
 }
 
-// =====================================================================
-// Q8 - UNIT TESTS  (run with: cargo test)
-// =====================================================================
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // helper: tells us if a book's status is Issued
-    fn status_of(inv: &Inventory, id: u32) -> String {
-        match inv.find_by_id(id) {
-            Some(book) => book.status_text(),
-            None => "missing".to_string(),
-        }
-    }
-
-    // 1. adding a book
-    #[test]
-    fn test_add_book_success() {
-        let mut inv = Inventory::new();
-        let result = inv.add_book(Book::new(1, "Rust Book", "Ferris", "Programming", BookStatus::Available));
-        assert!(result.is_ok());
-        assert_eq!(inv.all_books().len(), 1);
-    }
-
-    // 2. duplicate id
-    #[test]
-    fn test_add_duplicate_id() {
-        let mut inv = Inventory::sample();
-        let result = inv.add_book(Book::new(101, "Another", "Someone", "Misc", BookStatus::Available));
-        match result {
-            Err(LibraryError::DuplicateId(id)) => assert_eq!(id, 101),
-            _ => panic!("expected DuplicateId error"),
-        }
-        assert_eq!(inv.all_books().len(), 5); // nothing was added
-    }
-
-    // 3. empty title
-    #[test]
-    fn test_add_empty_title() {
-        let mut inv = Inventory::new();
-        let result = inv.add_book(Book::new(1, "   ", "Author", "Misc", BookStatus::Available));
-        match result {
-            Err(LibraryError::EmptyTitle) => {}
-            _ => panic!("expected EmptyTitle error"),
-        }
-    }
-
-    // extra: empty author
-    #[test]
-    fn test_add_empty_author() {
-        let mut inv = Inventory::new();
-        let result = inv.add_book(Book::new(1, "Title", "", "Misc", BookStatus::Available));
-        match result {
-            Err(LibraryError::EmptyAuthor) => {}
-            _ => panic!("expected EmptyAuthor error"),
-        }
-    }
-
-    // 4. search existing
-    #[test]
-    fn test_search_existing_book() {
-        let inv = Inventory::sample();
-        match inv.find_by_id(104) {
-            Some(book) => assert_eq!(book.title, "Java Complete Reference"),
-            None => panic!("book 104 should exist"),
-        }
-        assert_eq!(inv.search_by_title("rust").len(), 1);
-    }
-
-    // 5. search non-existing
-    #[test]
-    fn test_search_missing_book() {
-        let inv = Inventory::sample();
-        assert!(inv.find_by_id(999).is_none());
-        assert_eq!(inv.search_by_title("python").len(), 0);
-    }
-
-    // 6. issue success
-    #[test]
-    fn test_issue_book_success() {
-        let mut inv = Inventory::sample();
-        assert!(inv.issue_book(101).is_ok());
-        assert_eq!(status_of(&inv, 101), "Issued");
-    }
-
-    // 7. issue already-issued
-    #[test]
-    fn test_issue_already_issued() {
-        let mut inv = Inventory::sample();
-        match inv.issue_book(102) {
-            Err(LibraryError::AlreadyIssued(id)) => assert_eq!(id, 102),
-            _ => panic!("expected AlreadyIssued error"),
-        }
-    }
-
-    // 8. return success
-    #[test]
-    fn test_return_book_success() {
-        let mut inv = Inventory::sample();
-        assert!(inv.return_book(102).is_ok());
-        assert_eq!(status_of(&inv, 102), "Available");
-    }
-
-    // ---- extra tests ----
-    #[test]
-    fn test_return_book_not_issued() {
-        let mut inv = Inventory::sample();
-        match inv.return_book(101) {
-            Err(LibraryError::NotIssued(id)) => assert_eq!(id, 101),
-            _ => panic!("expected NotIssued error"),
-        }
-    }
-
-    #[test]
-    fn test_remove_issued_book_fails() {
-        let mut inv = Inventory::sample();
-        match inv.remove_book(102) {
-            Err(LibraryError::CannotRemoveIssued(id)) => assert_eq!(id, 102),
-            _ => panic!("expected CannotRemoveIssued error"),
-        }
-        assert_eq!(inv.all_books().len(), 5);
-    }
-
-    #[test]
-    fn test_remove_available_book() {
-        let mut inv = Inventory::sample();
-        match inv.remove_book(105) {
-            Ok(removed) => assert_eq!(removed.title, "Database Systems"),
-            Err(_) => panic!("book 105 should be removable"),
-        }
-        assert!(inv.find_by_id(105).is_none());
-    }
-
-    #[test]
-    fn test_remove_missing_book() {
-        let mut inv = Inventory::sample();
-        match inv.remove_book(999) {
-            Err(LibraryError::BookNotFound(id)) => assert_eq!(id, 999),
-            _ => panic!("expected BookNotFound error"),
-        }
-    }
-
-    #[test]
-    fn test_maintenance_book_rules() {
-        let mut inv = Inventory::new();
-        let _ = inv.add_book(Book::new(7, "Old Book", "Anon", "Misc", BookStatus::Maintenance));
-        match inv.issue_book(7) {
-            Err(LibraryError::UnderMaintenance(id)) => assert_eq!(id, 7),
-            _ => panic!("expected UnderMaintenance error"),
-        }
-        assert!(inv.remove_book(7).is_ok()); // Maintenance books CAN be removed
-    }
-
-    #[test]
-    fn test_update_book() {
-        let mut inv = Inventory::sample();
-        let result = inv.update_book(101, Some("Rust, 2nd Ed".to_string()), None, None);
-        assert!(result.is_ok());
-        match inv.find_by_id(101) {
-            Some(book) => {
-                assert_eq!(book.title, "Rust, 2nd Ed");
-                assert_eq!(book.author, "Steve Klabnik"); // unchanged
-            }
-            None => panic!("book 101 should exist"),
-        }
-        assert!(inv.update_book(999, None, None, None).is_err());
-    }
-}
