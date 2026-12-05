@@ -1,3 +1,41 @@
+# Library Inventory System
+
+A command-line Rust application for managing a collection of library books. This project is an assignment in the Kristellar Aerospace Rust training program.
+
+## Features
+
+- Add books with an ID, title, author, category, and available or maintenance status.
+- Display all books and search by ID or by a case-insensitive partial title.
+- Update a book's title, author, or category; issue, return, or remove a book.
+- Reject duplicate IDs, empty titles or author names, and invalid issue, return, or removal operations.
+
+Books are stored in memory. The collection starts empty each time the application runs, and changes are lost when it exits.
+
+## Requirements
+
+- Rust and Cargo, using the Rust 2021 edition.
+- No external dependencies or environment variables are required.
+
+## Run the application
+
+From the repository root, run:
+
+```bash
+cargo run --manifest-path src/Library_Inventory/Cargo.toml
+```
+
+Choose an option from the menu and follow the prompts. Book IDs must be non-negative integers that fit in a `u32`. Available books can be issued, issued books can be returned, and books under maintenance cannot be issued. Issued books must be returned before they can be removed.
+
+## Run the tests
+
+```bash
+cargo test --manifest-path src/Library_Inventory/Cargo.toml
+```
+
+The application source and tests are in `src/Library_Inventory/src/main.rs`. The assignment description is in `src/question.md`.
+
+---
+
 # Rust Programming Assignments – Kristellar Aerospace
 
 Welcome to the official Rust Programming Assignments repository of **Kristellar Aerospace Pvt. Ltd.**
