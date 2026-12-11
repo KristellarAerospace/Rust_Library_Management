@@ -1,0 +1,6 @@
+# Hospital Appointment & Patient Management System - Text Database
+# Format:
+# PATIENT|patient_id|name|age|phone|gender|status
+# DOCTOR|doctor_id|name|specialization|consultation_fee|availability
+# APPOINTMENT|appointment_id|patient_id|doctor_id|appointment_date|appointment_time|status
+PATIENT|8989898|koinawa chen|89|7878787878|Male|Active

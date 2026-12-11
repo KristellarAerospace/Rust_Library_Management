@@ -1,0 +1,7 @@
+[package]
+name = "hospital-management"
+version = "0.1.0"
+edition = "2021"
+description = "Console-based Hospital Appointment & Patient Management System in Rust"
+
+[dependencies]
