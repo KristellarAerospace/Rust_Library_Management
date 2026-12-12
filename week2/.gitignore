@@ -1,0 +1,22 @@
+# Rust build artifacts
+target/
+
+# Rust backup files
+*.rs.bk
+*.pdb
+
+# Cargo environment files
+.env
+Cargo.lock.old
+
+# Operating system files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
