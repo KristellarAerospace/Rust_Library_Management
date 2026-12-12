@@ -1,0 +1,18 @@
+[
+  {
+    "patient_id": 1,
+    "name": "John Smith",
+    "age": 31,
+    "phone": "1234567890",
+    "gender": "Male",
+    "status": "Active"
+  },
+  {
+    "patient_id": 101,
+    "name": "aer",
+    "age": 22,
+    "phone": "234322321232",
+    "gender": "Male",
+    "status": "Inactive"
+  }
+]
