@@ -1,34 +1,203 @@
-# Library Inventory Management System
+# Rust Programming Assignments – Kristellar Aerospace
 
-A menu-driven Rust command-line application for maintaining a library's book inventory. It supports adding, displaying, searching by ID or title, updating, issuing, returning, and removing books.
+Welcome to the official Rust Programming Assignments repository of **Kristellar Aerospace Pvt. Ltd.**
 
-## Requirements
+This repository is maintained to track and submit programming assignments completed as part of the Rust training program.
 
-- Rust and Cargo (Rust 1.85 or newer for the 2024 edition)
+Every employee must maintain their own dedicated Git branch and submit all weekly assignments through that branch.
 
-## Build and run
+---
 
-From the project directory:
+## 1. Repository Guidelines
 
-```powershell
-cargo build
-cargo run
+- Each employee must work on their own individual branch.
+- The branch name must be their name in lowercase.
+- All weekly assignments must be maintained in the same employee branch.
+- Do not push assignment code directly to the `main` branch.
+- Do not modify or push code to another employee's branch.
+- Do not create separate branches for every weekly assignment.
+- Always push your latest changes to your respective branch.
+
+### Branch Structure
+
+```text
+Rust_Library_Management
+│
+├── main
+│
+├── employee_1
+├── employee_2
+├── employee_3
+├── employee_4
+│
+└── ...
 ```
 
-Run the unit tests with:
+**Important:** The `main` branch is reserved for repository guidelines and administrative information. All employee assignment submissions must be pushed to their respective branches.
 
-```powershell
-cargo test
+---
+
+## 2. Initial Setup (First-Time Only)
+
+Complete these steps only once.
+
+### Step 1: Clone the Repository
+
+Open your terminal or VS Code terminal and execute:
+
+```bash
+git clone https://github.com/KristellarAerospace/Rust_Library_Management.git
 ```
 
-## Data and behavior
+### Step 2: Navigate to the Project
 
-Book records are kept in a `Vec<Book>` in memory and are not saved after the program exits. New books start with `Available` status. Books in `Maintenance` cannot be issued; they may be removed, while issued books cannot be removed. Title searches are case-insensitive substring matches. During updates, leave a field blank to keep its current value.
+```bash
+cd Rust_Library_Management
+```
 
-Removing a book uses `Vec::remove`, which moves the `Book` value out of the collection and shifts later elements. The removal method returns ownership of that book to its caller; the command-line interface does not retain it, so it is dropped after reporting success.
+### Step 3: Create Your Personal Branch
 
-## Known limitations
+Replace `your_name` with your name in lowercase.
 
-- Inventory is temporary and is not persisted to a file or database.
-- The application does not provide a menu action for changing a book's status to `Maintenance`.
-- This is a single-user, single-process application.
+```bash
+git switch -c your_name
+```
+
+Example:
+
+```bash
+git switch -c manisha
+```
+
+### Step 4: Push Your Branch to GitHub
+
+```bash
+git push -u origin your_name
+```
+
+Your personal branch is now available in the organization's GitHub repository.
+
+---
+
+## 3. Submitting Weekly Assignments
+
+For every subsequent weekly assignment, follow these steps.
+
+### Step 1: Ensure You Are on Your Own Branch
+
+```bash
+git branch
+```
+
+The currently active branch will have an asterisk (`*`) beside its name.
+
+If you are not on your personal branch:
+
+```bash
+git switch your_name
+```
+
+### Step 2: Add Your Assignment Files
+
+Place your assignment files inside the repository folder.
+
+Organize your work using separate folders for each week.
+
+Recommended structure:
+
+```text
+Rust_Library_Management/
+│
+├── Week_1/
+│   ├── src/
+│   └── ...
+│
+├── Week_2/
+│   ├── src/
+│   └── ...
+│
+├── Week_3/
+│   ├── src/
+│   └── ...
+│
+└── ...
+```
+
+### Step 3: Stage Your Changes
+
+```bash
+git add .
+```
+
+### Step 4: Commit Your Changes
+
+Use a meaningful commit message.
+
+```bash
+git commit -m "Week 1 assignment submission"
+```
+
+For subsequent assignments:
+
+```bash
+git commit -m "Week 2 assignment submission"
+```
+
+### Step 5: Push Your Assignment
+
+```bash
+git push
+```
+
+Your assignment will now be available in your personal branch on GitHub.
+
+---
+
+## 4. Important Rules
+
+1. Every employee must maintain exactly one personal branch for all weekly assignments.
+2. Branch names must be lowercase and should represent the employee's name.
+3. Do not push directly to `main`.
+4. Do not push assignments to another employee's branch.
+5. Keep weekly assignments organized in separate folders.
+6. Commit and push your work after completing each assignment.
+7. Ensure your code is properly formatted and executable before submission.
+8. Do not delete or overwrite previously submitted weekly assignments.
+9. Do not merge your personal branch into `main` unless explicitly instructed.
+10. Keep your branch updated with every subsequent assignment.
+
+---
+
+## 5. Submission Verification
+
+After pushing your assignment, verify the following:
+
+- Your personal branch is visible in the GitHub repository.
+- Your weekly assignment folder is present.
+- All required source files have been pushed.
+- Your latest commit is visible in the commit history.
+
+---
+
+## 6. Git Commands – Quick Reference
+
+| Purpose | Command |
+|---|---|
+| Clone repository | `git clone <repository-url>` |
+| Navigate to project | `cd Rust_Library_Management` |
+| Create branch | `git switch -c your_name` |
+| Switch branch | `git switch your_name` |
+| Check current branch | `git branch` |
+| Check file changes | `git status` |
+| Stage changes | `git add .` |
+| Commit changes | `git commit -m "message"` |
+| Push first time | `git push -u origin your_name` |
+| Push subsequent changes | `git push` |
+
+---
+
+**Repository:** https://github.com/KristellarAerospace/Rust_Library_Management
+
+**Happy Coding!**
+
+*Kristellar Aerospace Pvt. Ltd. – Rust Training Program*
