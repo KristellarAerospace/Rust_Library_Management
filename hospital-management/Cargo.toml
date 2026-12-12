@@ -1,0 +1,13 @@
+[package]
+name = "hospital-management"
+version = "0.1.0"
+edition = "2021"
+description = "Console-based Hospital Appointment & Patient Management System in Rust"
+
+[lib]
+name = "hospital_management"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hospital-management"
+path = "src/main.rs"
